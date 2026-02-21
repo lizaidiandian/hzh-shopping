@@ -49,6 +49,12 @@ const routes = [  // routes：路由（复数）
     meta: { requiresAuth: true }
   },
   {
+    path: '/address/add',
+    name: 'AddressAdd',  // AddressAdd：添加地址
+    component: () => import('../views/address/AddressAdd.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/order',
     name: 'OrderList',  // OrderList：订单列表
     component: () => import('../views/order/OrderList.vue')

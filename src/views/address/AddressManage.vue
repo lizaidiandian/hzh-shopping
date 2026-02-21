@@ -1,22 +1,22 @@
 <template>
   <div class="address-manage-page">
     <div class="container">
+      <div class="action-row">
+        <button class="back-btn" @click="router.back()">
+          <span class="back-icon">←</span> 返回
+        </button>
+        <button class="add-btn" @click="router.push('/address/add')">
+          + 添加新地址
+        </button>
+      </div>
       <h1>收货地址管理</h1>
 
       <div class="content-wrapper">
-        <!-- 左侧：地址列表 -->
+        <!-- 地址列表 -->
         <div class="address-list-section">
-          <div class="list-header">
-            <h2>我的地址</h2>
-            <button class="btn-primary" @click="handleAdd">
-              + 添加新地址
-            </button>
-          </div>
-
           <div v-if="addressStore.addresses.length === 0" class="empty-state">
             <div class="empty-icon">📦</div>
             <p>暂无收货地址</p>
-            <button class="btn-text" @click="handleAdd">添加第一个地址</button>
           </div>
 
           <div v-else class="address-list">
@@ -63,8 +63,11 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAddressStore } from '@/stores/address'
 import AddressForm from '@/components/AddressForm.vue'
+
+const router = useRouter()
 
 const addressStore = useAddressStore()
 
@@ -174,7 +177,6 @@ function handleCancelEdit() {
 <style scoped>
 .address-manage-page {
   min-height: calc(100vh - 120px);
-  min-width: 1200px;
   padding: 40px 20px;
   background: #f5f7fa;
 }
@@ -184,40 +186,44 @@ function handleCancelEdit() {
   margin: 0 auto;
 }
 
-.container>h1 {
-  font-size: 28px;
-  font-weight: 700;
-  color: #303133;
-  margin-bottom: 30px;
-}
-
-.content-wrapper {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
-}
-
-/* 左侧地址列表 */
-.address-list-section {
-  flex: 1;
-  min-width: 0;
-}
-
-.list-header {
+.action-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
 }
 
-.list-header h2 {
-  font-size: 20px;
-  font-weight: 700;
-  color: #303133;
-  margin: 0;
+.back-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+  border: 2px solid #667eea;
+  color: #667eea;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
-.btn-primary {
+.back-btn:hover {
+  background: #667eea;
+  color: #fff;
+  transform: translateX(-2px);
+}
+
+.back-icon {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.container > h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #303133;
+  margin: 0 0 30px 0;
+  text-align: center;
+}
+
+.add-btn {
   padding: 10px 24px;
   background: #409eff;
   color: #fff;
@@ -229,10 +235,23 @@ function handleCancelEdit() {
   transition: all 0.3s;
 }
 
-.btn-primary:hover {
+.add-btn:hover {
   background: #66b1ff;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+}
+
+.content-wrapper {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+/* 左侧地址列表 */
+.address-list-section {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
 }
 
 /* 空状态 */
@@ -252,7 +271,7 @@ function handleCancelEdit() {
 .empty-state p {
   font-size: 14px;
   color: #909399;
-  margin-bottom: 20px;
+  margin: 0;
 }
 
 .btn-text {

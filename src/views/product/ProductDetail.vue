@@ -1,5 +1,6 @@
 <template>
-  <div class="product-detail">
+  <!-- 桌面端商品详情 -->
+  <div v-if="!mobileStore.isMobile" class="product-detail">
     <div class="container" v-if="product">
       <!-- 返回按钮 -->
       <div class="back-button-wrapper">
@@ -13,38 +14,13 @@
 
       <el-card>
         <el-row :gutter="0">
-          <el-col :span="12">
-            <!-- 商品图片放大镜 -->
-            <div class="product-image-container" @mouseleave="handleMouseLeave">
-              <div
-                class="image-wrapper"
-                @mouseenter="handleMouseEnter"
-                @mousemove="handleMouseMove"
-              >
-                <img :src="product.image" :alt="product.name" class="product-image" />
-                <!-- 遮罩层 -->
-                <div
-                  v-show="showMagnifier"
-                  class="mask-layer"
-                  :style="{
-                    left: maskX + 'px',
-                    top: maskY + 'px',
-                    display: showMagnifier ? 'block' : 'none'
-                  }"
-                ></div>
-              </div>
-              <!-- 放大镜 -->
-              <div
-                v-show="showMagnifier"
-                class="magnifier"
-                :style="{
-                  backgroundImage: `url(${product.image})`,
-                  backgroundPosition: `-${magnifierX}px -${magnifierY}px`
-                }"
-              ></div>
+          <el-col :xs="24" :sm="24" :md="12" :lg="12">
+            <!-- 商品图片 -->
+            <div class="product-image-container">
+              <img :src="product.image" :alt="product.name" class="product-image" />
             </div>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12">
             <h1>{{ product.name }}</h1>
             <el-rate v-model="product.rating" disabled show-score />
             <p class="price">¥{{ product.price }}</p>
@@ -80,7 +56,7 @@
         <h2>为您推荐</h2>
         <p class="recommendation-subtitle">{{ recommendationReason }}</p>
         <el-row :gutter="20">
-          <el-col :span="6" v-for="item in recommendations" :key="item.id">
+          <el-col :xs="12" :sm="8" :md="6" :lg="6" v-for="item in recommendations" :key="item.id">
             <div class="recommendation-card" @click="goToProduct(item.id)">
               <img :src="item.image" :alt="item.name" />
               <h3>{{ item.name }}</h3>
@@ -102,12 +78,17 @@
 
     <el-empty v-else description="商品不存在" />
   </div>
+
+  <!-- 移动端淘宝风格商品详情 -->
+  <MobileProductDetail v-else />
 </template>
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'  // ref：响应式引用，onMounted：挂载时执行
 import { useRoute, useRouter } from 'vue-router'  // useRoute：使用当前路由，useRouter：使用路由器
 import { useProductStore } from '@/stores/product'  // useProductStore：使用商品状态管理
+import { useMobileStore } from '@/stores/mobile'
+import MobileProductDetail from './MobileProductDetail.vue'
 import { useCartStore } from '@/stores/cart'  // useCartStore：使用购物车状态管理
 import { useRecommendationStore } from '@/stores/recommendation'  // useRecommendationStore：推荐状态管理
 import { useUserBehaviorStore } from '@/stores/userBehavior'  // useUserBehaviorStore：用户行为追踪
@@ -119,6 +100,7 @@ import { Star, StarFilled, ShoppingCart, ArrowLeft } from '@element-plus/icons-v
 const route = useRoute()  // route：当前路由对象（包含路径参数等）
 const router = useRouter()  // router：路由器实例
 const productStore = useProductStore()  // productStore：商品状态管理实例
+const mobileStore = useMobileStore()
 const cartStore = useCartStore()  // cartStore：购物车状态管理实例
 const recommendationStore = useRecommendationStore()  // recommendationStore：推荐状态管理实例
 const behaviorStore = useUserBehaviorStore()  // behaviorStore：用户行为追踪实例
@@ -273,7 +255,6 @@ const handleBuyNow = () => {
 <style scoped>
 .product-detail {
   min-height: calc(100vh - 120px);
-  min-width: 1200px;
   padding: 40px 0;
   background: #f5f7fa;
 }
@@ -288,7 +269,7 @@ const handleBuyNow = () => {
 .back-button {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   border: none;
   color: #fff;
   transition: all 0.3s;
@@ -319,56 +300,17 @@ const handleBuyNow = () => {
 /* 商品图片容器 */
 .product-image-container {
   position: relative;
-  display: inline-block;
-}
-
-.image-wrapper {
-  position: relative;
   width: 100%;
   max-width: 500px;
-  cursor: crosshair;
 }
 
 .product-image {
   width: 100%;
-  max-height: 500px;
+  height: auto;
   object-fit: contain;
   border-radius: 16px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
   display: block;
-}
-
-/* 遮罩层 */
-.mask-layer {
-  position: absolute;
-  width: 200px;
-  height: 200px;
-  background: rgba(102, 126, 234, 0.3);
-  border: 2px solid rgba(102, 126, 234, 0.8);
-  border-radius: 50%;
-  pointer-events: none;
-  backdrop-filter: blur(2px);
-  box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
-  transition: all 0.1s ease;
-}
-
-/* 放大镜 */
-.magnifier {
-  position: absolute;
-  top: 0;
-  left: 100%;
-  margin-left: 10px;
-  width: 400px;
-  height: 400px;
-  border-radius: 16px;
-  background-repeat: no-repeat;
-  background-size: 200% 200%; /* 2倍原图大小 */
-  background-color: #fff;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-  border: 4px solid #fff;
-  pointer-events: none;
-  z-index: 1000;
-  transition: opacity 0.2s ease;
 }
 
 :deep(.el-card) {
@@ -517,7 +459,7 @@ h1 {
   font-size: 28px;
   font-weight: 700;
   margin-bottom: 8px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -579,12 +521,87 @@ h1 {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   color: #fff;
   padding: 4px 10px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
   box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .product-detail {
+    padding: 20px 0;
+  }
+
+  .container {
+    padding: 0 12px;
+  }
+
+  h1 {
+    font-size: 24px;
+    margin-top: 20px;
+  }
+
+  .price {
+    font-size: 32px;
+  }
+
+  .price::before {
+    font-size: 18px;
+  }
+
+  .actions {
+    gap: 12px;
+  }
+
+  .actions :deep(.el-input-number) {
+    width: 120px;
+  }
+
+  .actions :deep(.el-button) {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+
+  .actions :deep(.favorite-btn) {
+    min-width: 100px;
+  }
+
+  .recommendation-card img {
+    height: 150px;
+  }
+
+  .recommendation-card h3 {
+    font-size: 13px;
+  }
+
+  .recommendation-card .price {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 20px;
+  }
+
+  .price {
+    font-size: 28px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions :deep(.el-input-number) {
+    width: 100%;
+  }
+
+  .actions :deep(.el-button) {
+    width: 100%;
+  }
 }
 </style>

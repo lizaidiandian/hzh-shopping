@@ -3,6 +3,9 @@
     <div class="container">
       <!-- 页面标题 -->
       <el-card class="header-card">
+        <el-button class="back-btn" @click="router.back()">
+          <span class="back-icon">←</span> 返回
+        </el-button>
         <div class="header-content">
           <div class="title-section">
             <h1>我的收藏</h1>
@@ -17,7 +20,7 @@
       <!-- 收藏商品列表 -->
       <div v-if="favoriteProducts.length > 0">
         <el-row :gutter="20" class="products">
-          <el-col :span="6" v-for="product in favoriteProducts" :key="product.id">
+          <el-col :xs="12" :sm="8" :md="6" :lg="6" v-for="product in favoriteProducts" :key="product.id">
             <el-card class="product-card">
               <div class="product-image-wrapper" @click="goToProductDetail(product)">
                 <img :src="product.image" :alt="product.name" />
@@ -149,7 +152,6 @@ const handleClearAll = async () => {
 <style scoped>
 .favorites-page {
   min-height: calc(100vh - 120px);
-  min-width: 1200px;
   padding: 40px 0;
   background: #f5f7fa;
 }
@@ -171,17 +173,45 @@ const handleClearAll = async () => {
   padding: 24px 30px;
 }
 
+.back-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+  border: 2px solid #667eea;
+  color: #667eea;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+
+.back-btn:hover {
+  background: #667eea;
+  color: #fff;
+  transform: translateX(-2px);
+}
+
+.back-icon {
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .header-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  text-align: center;
+}
+
+.title-section {
+  flex: 1;
 }
 
 .title-section h1 {
   margin: 0 0 8px 0;
   font-size: 28px;
   font-weight: 700;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -309,5 +339,53 @@ const handleClearAll = async () => {
 
 :deep(.empty-card .el-card__body) {
   padding: 60px 20px;
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .favorites-page {
+    padding: 20px 0;
+  }
+
+  .container {
+    padding: 0 12px;
+  }
+
+  .title-section h1 {
+    font-size: 24px;
+  }
+
+  .product-image-wrapper img {
+    height: 180px;
+  }
+
+  .product-info h3 {
+    font-size: 14px;
+  }
+
+  .desc {
+    font-size: 12px;
+    height: 36px;
+  }
+
+  .price {
+    font-size: 18px;
+  }
+
+  .card-actions {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-image-wrapper img {
+    height: 150px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
 }
 </style>

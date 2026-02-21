@@ -47,12 +47,9 @@
 <style scoped>
 .footer {
   width: 100%;
-  max-width: 1580px;
-  margin: 0 auto;
   background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
   color: #ecf0f1;
   padding: 50px 0 25px;
-  /* margin-top: 60px; */
 }
 
 .footer-container {
@@ -110,6 +107,7 @@
 .social-links {
   display: flex;
   gap: 20px;
+  flex-wrap: wrap;
 }
 
 .social-links span {
@@ -135,5 +133,74 @@
   margin: 0;
   opacity: 0.7;
   font-size: 14px;
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .footer {
+    padding: 30px 0 20px;
+  }
+
+  .footer-container {
+    padding: 0 20px;
+  }
+
+  .footer-content {
+    gap: 24px;
+  }
+
+  .footer-section {
+    min-width: 45%;
+  }
+
+  .footer-section h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .footer-section ul li {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .social-links {
+    gap: 12px;
+  }
+
+  .social-links span {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+
+  .footer-bottom p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer {
+    padding: 24px 0 16px;
+  }
+
+  .footer-container {
+    padding: 0 16px;
+  }
+
+  .footer-content {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .footer-section {
+    min-width: 100%;
+  }
+
+  .footer-section h3 {
+    font-size: 15px;
+  }
+
+  .social-links {
+    justify-content: center;
+  }
 }
 </style>

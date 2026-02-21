@@ -1,6 +1,10 @@
 <template>
-  <div class="order-list-page">
+  <!-- 桌面端订单列表 -->
+  <div v-if="!mobileStore.isMobile" class="order-list-page">
     <!-- 页面标题 -->
+    <button class="back-btn" @click="router.back()">
+      <span class="back-icon">←</span> 返回
+    </button>
     <div class="page-header">
       <h1>我的订单</h1>
     </div>
@@ -124,15 +128,22 @@
       </button>
     </div>
   </div>
+
+  <!-- 移动端淘宝风格订单列表 -->
+  <MobileOrderList v-else />
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useOrderStore } from '@/stores/order'
-// ========== 路由 ==========
+import { useMobileStore } from '@/stores/mobile'
+import MobileOrderList from './MobileOrderList.vue'
+
 const router = useRouter()
 const orderStore = useOrderStore()
+const mobileStore = useMobileStore()
+
 // ========== 响应式数据 ==========
 const activeTab = ref('all')
 const searchKeyword = ref('')
@@ -331,7 +342,6 @@ onMounted(() => {
 <style scoped>
 .order-list-page {
   min-height: calc(100vh - 120px);
-  min-width: 1200px;
   padding: 40px 60px;
 }
 
@@ -342,7 +352,31 @@ onMounted(() => {
 }
 
 /* 页面标题 */
+.back-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+  border: 2px solid #667eea;
+  color: #667eea;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+
+.back-btn:hover {
+  background: #667eea;
+  color: #fff;
+  transform: translateX(-2px);
+}
+
+.back-icon {
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .page-header {
+  text-align: center;
   margin-bottom: 20px;
 }
 
@@ -350,6 +384,7 @@ onMounted(() => {
   font-size: 28px;
   font-weight: 700;
   color: #303133;
+  margin: 0;
 }
 
 /* 标签页 */

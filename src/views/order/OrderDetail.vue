@@ -1,9 +1,10 @@
 <template>
-  <div class="order-detail-page">
+  <!-- 桌面端订单详情 -->
+  <div v-if="!mobileStore.isMobile" class="order-detail-page">
     <!-- 返回按钮 -->
-    <div class="back-btn" @click="goBack">
-      <span>← 返回订单列表</span>
-    </div>
+    <button class="back-btn" @click="goBack">
+      <span class="back-icon">←</span> 返回
+    </button>
 
     <!-- 订单状态卡片 -->
     <div class="status-card">
@@ -143,18 +144,24 @@
       </template>
     </div>
   </div>
+
+  <!-- 移动端淘宝风格订单详情 -->
+  <MobileOrderDetail v-else />
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useOrderStore } from '@/stores/order'
+import { useMobileStore } from '@/stores/mobile'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import MobileOrderDetail from './MobileOrderDetail.vue'
 
 // ========== 路由 ==========
 const route = useRoute()
 const router = useRouter()
 const orderStore = useOrderStore()
+const mobileStore = useMobileStore()
 
 // ========== 响应式数据 ==========
 const orderId = ref(route.params.id)  // orderId：订单ID
@@ -362,7 +369,6 @@ onUnmounted(() => {
 <style scoped>
 .order-detail-page {
   min-height: calc(100vh - 120px);
-  min-width: 1200px;
   padding: 40px 60px;
 }
 
@@ -376,18 +382,27 @@ onUnmounted(() => {
 .back-btn {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   margin-bottom: 20px;
-  color: #409eff;
+  padding: 8px 16px;
+  font-size: 14px;
+  border: 2px solid #667eea;
+  color: #667eea;
+  background: #fff;
+  border-radius: 8px;
   cursor: pointer;
-  transition: color 0.3s;
+  transition: all 0.2s;
 }
 
 .back-btn:hover {
-  color: #66b1ff;
+  background: #667eea;
+  color: #fff;
+  transform: translateX(-2px);
 }
 
-.back-btn span {
-  font-size: 14px;
+.back-icon {
+  font-size: 16px;
+  font-weight: 700;
 }
 
 /* 状态卡片 */
@@ -398,7 +413,7 @@ onUnmounted(() => {
   gap: 24px;
   margin-bottom: 30px;
   padding: 40px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   border-radius: 20px;
   color: #fff;
   box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);

@@ -138,7 +138,7 @@ const handleRegister = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   position: relative;
   overflow: hidden;
 }
@@ -192,7 +192,7 @@ const handleRegister = () => {
 
 :deep(.el-tabs__active-bar) {
   height: 3px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
 }
 
 :deep(.el-input__wrapper) {
@@ -217,7 +217,7 @@ const handleRegister = () => {
 }
 
 :deep(.el-button--primary) {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   border: none;
   border-radius: 10px;
   padding: 14px;

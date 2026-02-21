@@ -1,6 +1,7 @@
 <template>
-  <div class="home">
-    <el-carousel height="500px" class="banner">
+  <!-- 桌面端首页 -->
+  <div v-if="!mobileStore.isMobile" class="home">
+    <el-carousel height="500px" class="banner" :indicator-position="mobileStore.isMobile ? 'none' : ''">
       <el-carousel-item v-for="item in banners" :key="item.id">
         <div class="banner-item" :style="{ background: item.color }">
           <h2>{{ item.title }}</h2>
@@ -15,7 +16,7 @@
         <h2>为您推荐</h2>
         <p class="section-subtitle">基于您的浏览和购买历史智能推荐</p>
         <el-row :gutter="20">
-          <el-col :span="6" v-for="product in personalizedProducts" :key="product.id">
+          <el-col :xs="12" :sm="8" :md="6" :lg="6" v-for="product in personalizedProducts" :key="product.id">
             <el-card class="product-card recommendation-card" @click="goToProductDetail(product.id)">
               <div class="recommendation-badge" v-if="product.recommendationScore">
                 {{ (product.recommendationScore * 100).toFixed(0) }}% 匹配
@@ -32,7 +33,7 @@
       <div class="section">
         <h2>热门商品</h2>
         <el-row :gutter="20">
-          <el-col :span="6" v-for="product in hotProducts" :key="product.id">
+          <el-col :xs="12" :sm="8" :md="6" :lg="6" v-for="product in hotProducts" :key="product.id">
             <el-card class="product-card" @click="router.push(`/product/${product.id}`)">
               <img :src="product.image" :alt="product.name" />
               <h3>{{ product.name }}</h3>
@@ -43,56 +44,55 @@
       </div>
     </div>
   </div>
+
+  <!-- 移动端淘宝风格首页 -->
+  <MobileHome v-else />
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'  // ref：响应式引用（reactive reference）
-import { useRouter } from 'vue-router'  // useRouter：使用路由器
-import { useProductStore } from '@/stores/product'  // useProductStore：使用商品状态管理
-import { useRecommendationStore } from '@/stores/recommendation'  // useRecommendationStore：推荐状态管理
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useProductStore } from '@/stores/product'
+import { useRecommendationStore } from '@/stores/recommendation'
+import { useMobileStore } from '@/stores/mobile'
+import MobileHome from './MobileHome.vue'
 
-const router = useRouter()  // router：路由器实例
-const productStore = useProductStore()  // productStore：商品状态管理实例
-const recommendationStore = useRecommendationStore()  // recommendationStore：推荐状态管理实例
+const router = useRouter()
+const productStore = useProductStore()
+const recommendationStore = useRecommendationStore()
+const mobileStore = useMobileStore()
 
-const banners = ref([  // banners：轮播图（banner：横幅/轮播图）
-  { id: 1, title: '新品上市', desc: 'iPhone 15 Pro Max 震撼来袭', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },  // title：标题，desc：描述，color：颜色
+const banners = ref([
+  { id: 1, title: '新品上市', desc: 'iPhone 15 Pro Max 震撼来袭', color: 'linear-gradient(135deg, #74B9FF 0%, #409EFF 100%)' },
   { id: 2, title: '限时优惠', desc: '全场商品 8 折起', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' },
   { id: 3, title: '会员专享', desc: '注册即送 100 元优惠券', color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' }
 ])
 
-const hotProducts = ref([])  // hotProducts：热门商品列表（hot：热门的）
-const personalizedProducts = ref([])  // personalizedProducts：个性化推荐商品列表
+const hotProducts = ref([])
+const personalizedProducts = ref([])
 
-// TODO: 获取热门商品（get：获取，hotProducts：热门商品）
 const getHotProducts = () => {
-  hotProducts.value = productStore.products.slice(0, 8)  // slice：切片（截取数组的一部分）
+  hotProducts.value = productStore.products.slice(0, 8)
 }
 
-/**
- * 获取个性化推荐
- */
 const getPersonalizedProducts = async () => {
   const recs = await recommendationStore.getSmartRecommendations({ limit: 8 })
   personalizedProducts.value = recs
 }
 
-// 组件挂载时获取数据
 onMounted(() => {
   getHotProducts()
   getPersonalizedProducts()
 })
 
-// TODO: 跳转到商品详情（goTo：跳转到，detail：详情）
-const goToProductDetail = (id) => {  // id：商品ID
-  router.push(`/product/${id}`)  // push：推送路由（跳转页面）
+const goToProductDetail = (id) => {
+  router.push(`/product/${id}`)
 }
 </script>
 
 <style scoped>
 .home {
   min-height: calc(100vh - 60px);
-  min-width: 1200px;
   background: #f5f7fa;
 }
 
@@ -142,14 +142,12 @@ const goToProductDetail = (id) => {  // id：商品ID
 
 .container {
   width: 100%;
-  min-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
 }
 
 .section {
   margin-bottom: 60px;
-  min-width: 1200px;
 }
 
 .section h2 {
@@ -157,7 +155,7 @@ const goToProductDetail = (id) => {  // id：商品ID
   font-weight: 700;
   margin-bottom: 12px;
   text-align: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -229,16 +227,16 @@ const goToProductDetail = (id) => {  // id：商品ID
 /* 推荐卡片样式 */
 .recommendation-card {
   position: relative;
-  border: 2px solid transparent;
-  background: linear-gradient(#fff, #fff) padding-box,
-              linear-gradient(135deg, #667eea 0%, #764ba2 100%) border-box;
+  border: none;
+  background: #fff;
+  overflow: hidden;
 }
 
 .recommendation-badge {
   position: absolute;
   top: 12px;
   right: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   color: #fff;
   padding: 6px 14px;
   border-radius: 20px;
@@ -256,5 +254,129 @@ const goToProductDetail = (id) => {  // id：商品ID
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .home {
+    background: #f5f5f5;
+    padding-bottom: 20px;
+  }
+
+  .mobile-home .banner {
+    height: 180px !important;
+    margin-bottom: 12px;
+    border-radius: 0;
+  }
+
+  .mobile-home .banner-item h2 {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+
+  .mobile-home .banner-item p {
+    font-size: 13px;
+  }
+
+  .container {
+    padding: 0;
+  }
+
+  .section {
+    margin-bottom: 24px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 12px;
+  }
+
+  .section h2 {
+    font-size: 18px;
+    margin-bottom: 4px;
+    padding: 0 4px;
+  }
+
+  .section-subtitle {
+    font-size: 12px;
+    margin-bottom: 12px;
+    color: #999;
+    padding: 0 4px;
+  }
+
+  /* 移动端App风格商品卡片 */
+  .product-card {
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+  }
+
+  .product-card img {
+    height: 160px;
+  }
+
+  .product-card h3 {
+    font-size: 13px;
+    margin: 10px 8px 6px;
+    line-height: 1.4;
+    height: 36px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .price {
+    font-size: 18px;
+    margin: 0 8px 10px;
+    font-weight: 700;
+  }
+
+  .price::before {
+    font-size: 13px;
+  }
+
+  .recommendation-badge {
+    top: 6px;
+    right: 6px;
+    padding: 3px 8px;
+    font-size: 10px;
+    border-radius: 12px;
+  }
+
+  .recommendation-reason {
+    padding: 0 8px 8px;
+    font-size: 11px;
+    color: #999;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-home .banner {
+    height: 160px !important;
+  }
+
+  .mobile-home .banner-item h2 {
+    font-size: 18px;
+  }
+
+  .mobile-home .banner-item p {
+    font-size: 12px;
+  }
+
+  .section h2 {
+    font-size: 16px;
+  }
+
+  .product-card img {
+    height: 140px;
+  }
+
+  .product-card h3 {
+    font-size: 12px;
+  }
+
+  .price {
+    font-size: 16px;
+  }
 }
 </style>

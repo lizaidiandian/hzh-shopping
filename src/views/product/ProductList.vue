@@ -1,21 +1,23 @@
 <template>
-  <div class="product-list">
+  <!-- 桌面端商品列表 -->
+  <div v-if="!mobileStore.isMobile" class="product-list" :class="{ 'mobile-product-list': mobileStore.isMobile }">
     <div class="container">
       <!-- 返回顶部按钮 -->
       <BackToTop />
-      <!-- 筛选栏 -->
+
+      <!-- 桌面端筛选栏 -->
       <el-card class="filter-bar">
-        <el-row :gutter="20" align="middle">
-          <el-col :span="6">
+        <el-row :gutter="16" align="middle">
+          <el-col :xs="24" :sm="12" :md="6" :lg="6">
             <span class="label">分类：</span>
-            <el-select v-model="productStore.currentCategory" placeholder="选择分类">
+            <el-select v-model="productStore.currentCategory" placeholder="选择分类" style="width: calc(100% - 50px)">
               <el-option v-for="category in productStore.getCategories()" :key="category" :label="category"
                 :value="category" />
             </el-select>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="12" :md="6" :lg="6">
             <span class="label">排序：</span>
-            <el-select v-model="productStore.sortBy" placeholder="排序方式">
+            <el-select v-model="productStore.sortBy" placeholder="排序方式" style="width: calc(100% - 50px)">
               <el-option label="默认排序" value="default" />
               <el-option label="价格从低到高" value="price_asc" />
               <el-option label="价格从高到低" value="price_desc" />
@@ -23,16 +25,16 @@
               <el-option label="库存最多" value="stock" />
             </el-select>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12">
             <span class="label">商品名称：</span>
-            <el-input v-model="productStore.searchKeyword" placeholder="搜索商品" clearable />
+            <el-input v-model="productStore.searchKeyword" placeholder="搜索商品" clearable style="width: calc(100% - 80px)" />
           </el-col>
         </el-row>
       </el-card>
 
       <!-- 商品列表 -->
       <el-row :gutter="20" class="products">
-        <el-col :span="6" v-for="product in productStore.getFilteredProducts()" :key="product.id">
+        <el-col :xs="12" :sm="8" :md="6" :lg="6" v-for="product in productStore.getFilteredProducts()" :key="product.id">
           <el-card class="product-card" @click="goToProductDetail(product)">
             <div class="product-image-wrapper">
               <img :src="product.image" :alt="product.name" />
@@ -56,21 +58,26 @@
       <el-empty v-if="productStore.getFilteredProducts().length === 0" description="暂无商品" />
     </div>
   </div>
+
+  <!-- 移动端淘宝风格商品列表 -->
+  <MobileProductList v-else />
 </template>
 
 <script setup>
-import { useRouter, useRoute } from 'vue-router'  // useRouter：使用路由器
-import { useProductStore } from '@/stores/product'  // useProductStore：使用商品状态管理
-import { useUserBehaviorStore } from '@/stores/userBehavior'  // useUserBehaviorStore：用户行为追踪
+import { useRouter, useRoute } from 'vue-router'
+import { useProductStore } from '@/stores/product'
+import { useUserBehaviorStore } from '@/stores/userBehavior'
+import { useMobileStore } from '@/stores/mobile'
 import { onMounted, watch } from 'vue'
 import BackToTop from '@/components/common/BackToTop.vue'
+import MobileProductList from './MobileProductList.vue'
 
-const router = useRouter()  // router：路由器实例
-const route = useRoute()  // route：当前路由
-const productStore = useProductStore()  // productStore：商品状态管理实例
-const behaviorStore = useUserBehaviorStore()  // behaviorStore：用户行为追踪实例
+const router = useRouter()
+const route = useRoute()
+const productStore = useProductStore()
+const behaviorStore = useUserBehaviorStore()
+const mobileStore = useMobileStore()
 
-// 从 URL 参数读取搜索关键词
 onMounted(() => {
   const searchKeyword = route.query.search
   if (searchKeyword) {
@@ -111,14 +118,12 @@ const getTagClass = (tag) => {
 <style scoped>
 .product-list {
   min-height: calc(100vh - 120px);
-  min-width: 1200px;
   padding: 40px 0;
   background: #f5f7fa;
 }
 
 .container {
   width: 100%;
-  min-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -207,7 +212,7 @@ const getTagClass = (tag) => {
 }
 
 .tag-new {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
 }
 
 .tag-hot {
@@ -290,5 +295,139 @@ const getTagClass = (tag) => {
 :deep(.el-button--primary:hover) {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(64, 158, 255, 0.4);
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .product-list {
+    padding: 0;
+    background: #f5f5f5;
+  }
+
+  .mobile-product-list {
+    padding-bottom: 20px;
+  }
+
+  .container {
+    padding: 0;
+  }
+
+  /* 移动端App风格筛选栏 */
+  .mobile-filter {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #fff;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    scrollbar-width: none;
+  }
+
+  .filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    background: #f5f5f5;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .filter-tab.active {
+    background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .filter-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .filter-bar {
+    display: none;
+  }
+
+  :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .product-card {
+    border-radius: 12px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+  }
+
+  .product-card img {
+    height: 160px;
+  }
+
+  .product-card h3 {
+    font-size: 13px;
+    margin: 10px 8px 6px;
+    line-height: 1.4;
+    height: 36px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .desc {
+    font-size: 11px;
+    margin: 0 8px 8px;
+    height: 32px;
+    color: #999;
+  }
+
+  .info {
+    margin: 0 8px 10px;
+  }
+
+  .price {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .stock {
+    font-size: 11px;
+  }
+
+  .tag {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-card img {
+    height: 140px;
+  }
+
+  .product-card h3 {
+    font-size: 12px;
+  }
+
+  .price {
+    font-size: 16px;
+  }
 }
 </style>

@@ -2,12 +2,12 @@
   <div class="view-history">
     <div class="container">
       <!-- 页面标题 -->
+      <el-button class="back-btn" @click="router.back()">
+        <span class="back-icon">←</span> 返回
+      </el-button>
       <div class="page-header">
         <h1>浏览历史</h1>
         <p class="subtitle">最近浏览的商品记录</p>
-        <el-button v-if="viewHistory.length > 0" type="danger" plain @click="handleClearHistory">
-          清空历史
-        </el-button>
       </div>
 
       <!-- 空状态 -->
@@ -19,30 +19,6 @@
 
       <!-- 浏览历史列表 -->
       <div v-else>
-        <!-- 统计信息 -->
-        <el-card class="stats-card">
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <div class="stat-item">
-                <div class="stat-value">{{ viewHistory.length }}</div>
-                <div class="stat-label">浏览商品数</div>
-              </div>
-            </el-col>
-            <el-col :span="8">
-              <div class="stat-item">
-                <div class="stat-value">{{ uniqueCategories }}</div>
-                <div class="stat-label">涉及分类</div>
-              </div>
-            </el-col>
-            <el-col :span="8">
-              <div class="stat-item">
-                <div class="stat-value">{{ totalViewCount }}</div>
-                <div class="stat-label">总浏览次数</div>
-              </div>
-            </el-col>
-          </el-row>
-        </el-card>
-
         <!-- 热门分类 -->
         <el-card class="categories-card" v-if="topCategories.length > 0">
           <h3>您最关注的分类</h3>
@@ -61,24 +37,23 @@
 
         <!-- 商品列表 -->
         <el-card class="products-card">
-          <el-row :gutter="20">
-            <el-col :span="6" v-for="product in viewHistory" :key="product.id">
-              <div class="history-card" @click="goToProduct(product.id)">
-                <div class="time-badge" v-if="product.viewTime">
-                  {{ formatTime(product.viewTime) }}
-                </div>
-                <img :src="product.image" :alt="product.name" />
+          <div class="history-list">
+            <div class="history-item" v-for="product in viewHistory" :key="product.id" @click="goToProduct(product.id)">
+              <img :src="product.image" :alt="product.name" class="product-thumb" />
+              <div class="product-info">
                 <h3>{{ product.name }}</h3>
                 <p class="price">¥{{ product.price }}</p>
-                <div class="meta">
-                  <span class="category">{{ product.category }}</span>
-                  <span class="views" v-if="product.viewCount">
-                    浏览 {{ product.viewCount }} 次
-                  </span>
-                </div>
               </div>
-            </el-col>
-          </el-row>
+              <div class="product-meta">
+                <span class="time-badge" v-if="product.viewTime">
+                  {{ formatTime(product.viewTime) }}
+                </span>
+                <span class="views" v-if="product.viewCount">
+                  浏览 {{ product.viewCount }} 次
+                </span>
+              </div>
+            </div>
+          </div>
         </el-card>
       </div>
     </div>
@@ -89,7 +64,6 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserBehaviorStore } from '@/stores/userBehavior'
-import { ElMessageBox, ElMessage } from 'element-plus'
 
 const router = useRouter()
 const behaviorStore = useUserBehaviorStore()
@@ -141,25 +115,6 @@ const goToProduct = (id) => {
   router.push(`/product/${id}`)
 }
 
-// 清空历史
-const handleClearHistory = () => {
-  ElMessageBox.confirm(
-    '确定要清空所有浏览历史吗？此操作不可恢复。',
-    '清空确认',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }
-  )
-    .then(() => {
-      behaviorStore.clearViewHistory()
-      viewHistory.value = []
-      ElMessage.success('浏览历史已清空')
-    })
-    .catch(() => {})
-}
-
 onMounted(() => {
   viewHistory.value = behaviorStore.getRecentViewedProducts(100)
 })
@@ -179,72 +134,48 @@ onMounted(() => {
   padding: 0 20px;
 }
 
+.back-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+  border: 2px solid #667eea;
+  color: #667eea;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+
+.back-btn:hover {
+  background: #667eea;
+  color: #fff;
+  transform: translateX(-2px);
+}
+
+.back-icon {
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .page-header {
   text-align: center;
   margin-bottom: 40px;
-  position: relative;
 }
 
 .page-header h1 {
-  font-size: 48px;
+  font-size: 32px;
   font-weight: 700;
-  margin-bottom: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  margin: 0 0 8px;
+  background: linear-gradient(135deg, #74B9FF 0%, #409EFF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .subtitle {
-  font-size: 18px;
-  color: #909399;
-  margin-bottom: 24px;
-}
-
-.page-header :deep(.el-button) {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.stats-card {
-  margin-bottom: 24px;
-  border-radius: 16px;
-  border: none;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-.stats-card :deep(.el-card__body) {
-  padding: 30px;
-}
-
-.stat-item {
-  text-align: center;
-  padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-  border-radius: 12px;
-  transition: transform 0.3s;
-}
-
-.stat-item:hover {
-  transform: translateY(-4px);
-}
-
-.stat-value {
-  font-size: 36px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 8px;
-}
-
-.stat-label {
   font-size: 14px;
-  color: #606266;
-  font-weight: 500;
+  color: #909399;
+  margin: 0;
 }
 
 .categories-card {
@@ -285,86 +216,81 @@ onMounted(() => {
 }
 
 .products-card :deep(.el-card__body) {
-  padding: 30px;
+  padding: 20px;
 }
 
-.history-card {
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  position: relative;
-  margin-bottom: 20px;
-  border: 2px solid transparent;
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.history-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.25);
-  border-color: #667eea;
-}
-
-.time-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  z-index: 10;
-  backdrop-filter: blur(10px);
-}
-
-.history-card img {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.history-card:hover img {
-  transform: scale(1.05);
-}
-
-.history-card h3 {
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   padding: 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.history-item:hover {
+  background: #e9ecef;
+  transform: translateX(4px);
+}
+
+.product-thumb {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-info h3 {
   font-size: 14px;
   font-weight: 600;
   color: #303133;
-  margin: 0;
+  margin: 0 0 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.history-card .price {
-  padding: 0 12px;
+.product-info .price {
   color: #ff4757;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
   margin: 0;
 }
 
-.history-card .meta {
-  padding: 8px 12px 12px;
+.product-meta {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.time-badge {
+  background: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  padding: 4px 10px;
+  border-radius: 12px;
   font-size: 12px;
+  font-weight: 600;
 }
 
-.history-card .category {
-  color: #909399;
-  font-weight: 500;
-}
-
-.history-card .views {
+.views {
   color: #67c23a;
+  font-size: 12px;
   font-weight: 600;
 }
 </style>

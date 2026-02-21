@@ -3,7 +3,7 @@
     <div class="container">
       <!-- 返回按钮 -->
       <div class="back-btn" @click="goBack">
-        <span>← 返回订单详情</span>
+        <span>← 返回购物车</span>
       </div>
 
       <!-- 订单金额卡片 -->
@@ -95,9 +95,9 @@ const selectPaymentMethod = (methodId) => {
   selectedMethod.value = methodId
 }
 
-// 返回订单详情
+// 返回购物车
 const goBack = () => {
-  router.push(`/order/${orderId.value}`)
+  router.push('/cart')
 }
 
 // 处理支付
@@ -164,7 +164,6 @@ onMounted(() => {
 <style scoped>
 .payment-page {
   min-height: calc(100vh - 120px);
-  min-width: 1200px;
   padding: 40px 0;
   background: #f5f7fa;
 }
